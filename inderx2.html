@@ -1,0 +1,2560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>THE STRUGGLE — NIC'S QUEST</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+html,body{
+    margin:0;
+    min-height:100%;
+}
+
+body{
+    background:
+        radial-gradient(circle at center,#190707 0%,#080202 48%,#000 100%);
+    color:#ddd;
+    font-family:"Courier New",monospace;
+    overflow-x:hidden;
+}
+
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    opacity:.055;
+    background:repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        #fff 3px
+    );
+    z-index:999;
+}
+
+button{
+    font-family:"Courier New",monospace;
+    cursor:pointer;
+}
+
+.boton{
+    background:#080303;
+    color:#ddd;
+    border:1px solid #9b1c1c;
+    padding:14px 25px;
+    margin-top:25px;
+    font-size:15px;
+    letter-spacing:2px;
+    transition:.25s;
+}
+
+.boton:hover{
+    background:#8e1818;
+    color:#fff;
+    box-shadow:0 0 20px rgba(180,30,30,.5);
+}
+
+#inicio{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:25px;
+    text-align:center;
+}
+
+.cajaInicio{
+    width:100%;
+    max-width:720px;
+    padding:55px 30px;
+    border:1px solid #8d1a1a;
+    background:rgba(10,3,3,.92);
+    box-shadow:0 0 50px rgba(120,0,0,.35);
+}
+
+.cajaInicio h1{
+    margin:0;
+    font-size:clamp(32px,7vw,62px);
+    letter-spacing:7px;
+}
+
+.subtitulo{
+    color:#a51e1e;
+    letter-spacing:4px;
+    margin-top:15px;
+}
+
+.texto{
+    line-height:2;
+    margin-top:35px;
+}
+
+#juego{
+    display:none;
+    min-height:100vh;
+    padding:45px 20px;
+    text-align:center;
+}
+
+#juego h1{
+    letter-spacing:6px;
+}
+
+#contador{
+    color:#a51e1e;
+    font-weight:bold;
+}
+
+.memorias{
+    width:100%;
+    max-width:700px;
+    margin:40px auto;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.memoria{
+    min-height:170px;
+    background:#090303;
+    color:#ddd;
+    border:1px solid #6f1515;
+    font-size:18px;
+    transition:.3s;
+}
+
+.memoria:hover:not(:disabled){
+    transform:translateY(-5px);
+    border-color:#c52a2a;
+    box-shadow:0 0 25px rgba(180,20,20,.45);
+}
+
+.memoria:disabled{
+    opacity:.25;
+    cursor:not-allowed;
+}
+
+#ventana{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.94);
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    z-index:100;
+}
+
+#contenido{
+    width:100%;
+    max-width:650px;
+    max-height:90vh;
+    overflow-y:auto;
+    border:1px solid #9b1c1c;
+    background:#080303;
+    padding:35px;
+    text-align:center;
+    line-height:1.8;
+    box-shadow:0 0 40px rgba(130,0,0,.5);
+}
+
+.opciones{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    margin-top:25px;
+}
+
+.opcion{
+    background:#090303;
+    color:#ddd;
+    border:1px solid #651313;
+    padding:15px;
+    font-size:15px;
+    text-align:left;
+    transition:.2s;
+}
+
+.opcion:hover{
+    background:#551010;
+    border-color:#b72a2a;
+}
+
+.error{
+    color:#d63a3a;
+    font-size:20px;
+}
+
+.correcto{
+    color:#ddd;
+    font-size:22px;
+}
+
+#password{
+    background:#050202;
+    border:1px solid #9b1c1c;
+    color:#fff;
+    padding:13px;
+    width:170px;
+    font-size:22px;
+    text-align:center;
+    letter-spacing:7px;
+}
+
+#struggle{
+    display:none;
+    min-height:100vh;
+    justify-content:center;
+    align-items:center;
+    padding:25px;
+    text-align:center;
+    background:
+        radial-gradient(circle,#250707,#050202 65%,#000);
+}
+
+.struggleBox{
+    width:100%;
+    max-width:700px;
+    padding:50px 25px;
+    border-top:1px solid #7c1717;
+    border-bottom:1px solid #7c1717;
+}
+
+.struggleTitle{
+    font-size:clamp(30px,8vw,60px);
+    letter-spacing:6px;
+}
+
+.red{
+    color:#a91d1d;
+}
+
+#laberintoPantalla{
+    display:none;
+    min-height:100vh;
+    padding:20px;
+    text-align:center;
+}
+
+#laberintoPantalla h1{
+    letter-spacing:5px;
+}
+
+.estado{
+    max-width:700px;
+    margin:auto;
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+    flex-wrap:wrap;
+    color:#aaa;
+}
+
+#laberinto{
+    position:relative;
+    width:min(720px,92vw);
+    height:min(500px,62vh);
+    margin:25px auto;
+    border:2px solid #861919;
+    background:
+        radial-gradient(circle,#130505,#030101);
+    box-shadow:
+        inset 0 0 50px rgba(130,0,0,.25),
+        0 0 30px rgba(100,0,0,.3);
+    overflow:hidden;
+    touch-action:none;
+}
+
+.pared{
+    position:absolute;
+    background:linear-gradient(
+        90deg,
+        #210707,
+        #511010,
+        #210707
+    );
+    border:1px solid #7d1717;
+}
+
+#jugador{
+    position:absolute;
+    width:28px;
+    height:28px;
+    z-index:10;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:#fff;
+    font-size:20px;
+    text-shadow:0 0 8px #fff;
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+}
+
+#jugador::after{
+    content:"⚔";
+}
+
+#salida{
+    position:absolute;
+    right:15px;
+    bottom:15px;
+    width:70px;
+    height:60px;
+    border:1px solid #9b1c1c;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:#ddd;
+    font-size:10px;
+    background:rgba(80,0,0,.2);
+    box-shadow:0 0 15px rgba(130,0,0,.35);
+}
+
+#mensajeChoque{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.85);
+    justify-content:center;
+    align-items:center;
+    z-index:200;
+    padding:20px;
+}
+
+.cajaChoque{
+    width:100%;
+    max-width:520px;
+    background:#080303;
+    border:1px solid #9b1c1c;
+    padding:35px;
+    text-align:center;
+    box-shadow:0 0 35px rgba(130,0,0,.5);
+    line-height:1.8;
+}
+
+#controles{
+    display:none;
+    width:190px;
+    height:190px;
+    position:relative;
+    margin:25px auto;
+}
+
+.control{
+    position:absolute;
+    width:55px;
+    height:55px;
+    background:#080303;
+    border:1px solid #8e1919;
+    color:#ddd;
+    font-size:20px;
+    touch-action:manipulation;
+}
+
+#arriba{top:0;left:67px}
+#izquierda{top:67px;left:0}
+#abajo{top:67px;left:67px}
+#derecha{top:67px;left:134px}
+
+#final{
+    display:none;
+    min-height:100vh;
+    padding:60px 20px;
+    text-align:center;
+}
+
+.carta{
+    max-width:720px;
+    margin:auto;
+    line-height:2;
+    font-size:16px;
+}
+
+.carta hr{
+    border:0;
+    border-top:1px solid #541010;
+    margin:40px 0;
+}
+
+.corazon{
+    font-size:55px;
+    margin:35px;
+}
+
+.finalFrase{
+    font-size:20px;
+    line-height:2;
+    color:#ddd;
+}
+
+@media(max-width:600px){
+
+    .cajaInicio{
+        padding:40px 20px;
+    }
+
+    .memorias{
+        grid-template-columns:1fr;
+    }
+
+    .memoria{
+        min-height:125px;
+    }
+
+    #contenido{
+        padding:25px 18px;
+    }
+
+    #controles{
+        display:block;
+    }
+
+    .estado{
+        justify-content:center;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- =====================================================
+     INICIO
+===================================================== -->
+
+<div id="inicio">
+
+    <div class="cajaInicio">
+
+        <h1>PROJECT: NIC</h1>
+
+        <div class="subtitulo">
+            PRIVATE MEMORY FILE
+        </div>
+
+        <p class="texto">
+
+            SISTEMA INICIALIZADO.
+
+            <br><br>
+
+            Se ha encontrado una misión
+            especialmente diseñada para ti.
+
+            <br><br>
+
+            Cuatro memorias están ocultas.
+
+            <br><br>
+
+            Encuéntralas.
+
+            <br><br>
+
+            Y demuestra cuánto recuerdas.
+
+        </p>
+
+        <button class="boton" id="btnIniciar">
+            > INICIAR JUEGO
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     MEMORIAS
+===================================================== -->
+
+<div id="juego">
+
+    <h1>PROJECT: NIC</h1>
+
+    <p id="contador">
+        MEMORIAS: 0 / 4
+    </p>
+
+    <p>
+        Completa las memorias
+        para desbloquear el archivo.
+    </p>
+
+    <div class="memorias">
+
+        <button class="memoria" id="memoria1">
+            🧠
+            <br><br>
+            MEMORIA 01
+        </button>
+
+        <button class="memoria" id="memoria2" disabled>
+            🔒
+            <br><br>
+            MEMORIA 02
+        </button>
+
+        <button class="memoria" id="memoria3" disabled>
+            🔒
+            <br><br>
+            MEMORIA 03
+        </button>
+
+        <button class="memoria" id="memoria4" disabled>
+            🔒
+            <br><br>
+            MEMORIA 04
+        </button>
+
+    </div>
+</div>
+
+
+<!-- =====================================================
+     VENTANA
+===================================================== -->
+
+<div id="ventana">
+    <div id="contenido"></div>
+</div>
+
+
+<!-- =====================================================
+     THE STRUGGLE
+===================================================== -->
+
+<div id="struggle">
+
+    <div class="struggleBox">
+
+        <div class="red">
+            ⚔ THE STRUGGLE
+        </div>
+
+        <h1 class="struggleTitle">
+            NIC'S QUEST
+        </h1>
+
+        <p>MISSION 05</p>
+
+        <br>
+
+        <p>
+            "En este mundo...
+            <br><br>
+            si quieres encontrar
+            lo que buscas,
+            <br>
+            tendrás que luchar
+            por ello."
+        </p>
+
+        <br>
+
+        <p>— SYSTEM</p>
+
+        <button class="boton" id="continuarStruggle">
+            CONTINUAR
+        </button>
+
+    </div>
+</div>
+
+
+<!-- =====================================================
+     LABERINTO
+===================================================== -->
+
+<div id="laberintoPantalla">
+
+    <h1>⚔ THE STRUGGLE</h1>
+
+    <p>NIC'S QUEST</p>
+
+    <div class="estado">
+
+        <span>
+            ⚔ WILLPOWER:
+            ██████████ 100%
+        </span>
+
+        <span>
+            COLISIONES:
+            <strong id="colisiones">0</strong>
+        </span>
+
+    </div>
+
+    <p>
+        ENCUENTRA EL CAMINO.
+        <br>
+        NO TE RINDAS.
+        <br>
+        Y, POR FAVOR...
+        <br>
+        NO HAGAS QUE LESLY
+        PIERDA LA PACIENCIA. ☠️
+    </p>
+
+    <div id="laberinto">
+
+        <div class="pared"
+            style="left:80px;top:0;width:25px;height:300px;">
+        </div>
+
+        <div class="pared"
+            style="left:80px;top:360px;width:300px;height:25px;">
+        </div>
+
+        <div class="pared"
+            style="left:250px;top:100px;width:25px;height:260px;">
+        </div>
+
+        <div class="pared"
+            style="left:250px;top:100px;width:260px;height:25px;">
+        </div>
+
+        <div class="pared"
+            style="right:110px;top:0;width:25px;height:260px;">
+        </div>
+
+        <div class="pared"
+            style="right:110px;top:330px;width:25px;height:170px;">
+        </div>
+
+        <div class="pared"
+            style="left:430px;bottom:80px;width:200px;height:25px;">
+        </div>
+
+        <div id="jugador"></div>
+
+        <div id="salida">
+            ❤️
+            <br>
+            SALIDA
+        </div>
+
+    </div>
+
+    <p>
+        PC: Flechas / WASD
+        <br>
+        CELULAR: toca y arrastra la ⚔️
+    </p>
+
+    <div id="controles">
+
+        <button class="control" id="arriba">▲</button>
+        <button class="control" id="izquierda">◀</button>
+        <button class="control" id="abajo">▼</button>
+        <button class="control" id="derecha">▶</button>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     CHOQUE
+===================================================== -->
+
+<div id="mensajeChoque">
+
+    <div class="cajaChoque">
+
+        <p class="red">⚔ CLANG!</p>
+
+        <p>
+            MENSAJE DE LESLY.exe
+        </p>
+
+        <p id="textoChoque"></p>
+
+        <button class="boton" id="continuarChoque">
+            CONTINUAR
+        </button>
+
+    </div>
+</div>
+
+
+<!-- =====================================================
+     FINAL
+===================================================== -->
+
+<div id="final">
+
+    <div class="carta">
+
+        <div class="red">
+            ⚔ MISSION COMPLETE
+        </div>
+
+        <h1>ARCHIVO FINAL</h1>
+
+        <div class="corazon">❤️</div>
+
+        <p>> NIC'S QUEST COMPLETADA.</p>
+
+        <p>> OBJETIVO ALCANZADO.</p>
+
+        <p>> WILLPOWER: 100%</p>
+
+        <p>> CORAZÓN: ❤️</p>
+
+        <p>
+            COLISIONES:
+            <strong id="colisionesFinal">0</strong>
+        </p>
+
+        <p id="resultadoLaberinto"></p>
+
+        <hr>
+
+        <p class="finalFrase">
+            Quizás no puedo darte una espada
+            para luchar contra el mundo...
+        </p>
+
+        <p class="finalFrase">
+            pero sí puedo prometerte que,
+            mientras pueda,
+        </p>
+
+        <p class="finalFrase">
+            <strong>
+                voy a caminar a tu lado.
+            </strong>
+        </p>
+
+        <hr>
+
+        <p>NIC...</p>
+
+        <p>
+            Si pensaste que esto era
+            solamente un juego,
+            <br>
+            lo siento.
+        </p>
+
+        <p>
+            Porque el verdadero objetivo
+            nunca fue ganar.
+        </p>
+
+        <p>
+            Era hacerte recordar
+            nuestra historia.
+        </p>
+
+        <p>
+            Nos conocemos desde pequeños.
+        </p>
+
+        <p>
+            Tú eras el primo de un amigo mío
+            y, aunque me gustabas,
+            <br>
+            tú pensabas que yo estaba
+            enamorada de otro.
+        </p>
+
+        <p>JAJAJA.</p>
+
+        <p>
+            Después de tantos años
+            volvimos a encontrarnos.
+        </p>
+
+        <p>
+            Y el
+            <strong>26 de febrero de 2023</strong>
+            comenzamos nuestra historia.
+        </p>
+
+        <p>
+            Recuerdo el día que me pediste
+            ser tu novia.
+        </p>
+
+        <p>
+            Sé que nunca habías hecho algo así
+            y que prácticamente tuviste que
+            obligarte a decirlo.
+        </p>
+
+        <p>
+            Y precisamente por eso
+            fue tan tierno para mí.
+        </p>
+
+        <p>
+            También recuerdo el día
+            que conociste a mi papá.
+        </p>
+
+        <p>
+            Estabas tan nervioso...
+        </p>
+
+        <p>
+            y al final todo salió bien.
+        </p>
+
+        <p>
+            Y cómo olvidar nuestro primer beso.
+        </p>
+
+        <p>
+            No el piquito.
+        </p>
+
+        <p>
+            El beso de verdad.
+        </p>
+
+        <p>
+            Ese en el que prácticamente
+            me enseñaste a besar.
+        </p>
+
+        <div class="corazon">❤️</div>
+
+        <p>Amo tu sonrisa.</p>
+
+        <p>Amo tus ojos.</p>
+
+        <p>Pero sobre todo...</p>
+
+        <p>
+            <strong>
+                amo todo lo que te hace ser tú.
+            </strong>
+        </p>
+
+        <p>
+            Y quizá por eso,
+            cada vez que escucho
+            "Those Eyes",
+            <br>
+            pienso en ti.
+        </p>
+
+        <p>
+            Gracias por existir
+            en mi historia.
+        </p>
+
+        <p>
+            Gracias por ser Nic.
+        </p>
+
+        <div class="corazon">❤️</div>
+
+        <p>Te quiero.</p>
+
+        <p>— Lesly</p>
+
+    </div>
+</div>
+
+
+<script>
+/* =====================================================
+   AUDIO — SIN MP3
+===================================================== */
+
+let audioContext = null;
+let audioIniciado = false;
+let ambiente = null;
+let ambienteGain = null;
+
+
+/* Crear el sistema de audio después
+   de una interacción del usuario */
+
+function iniciarAudio(){
+
+    if(audioIniciado) return;
+
+    try{
+
+        audioContext =
+            new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+
+        audioIniciado = true;
+
+    }catch(error){
+
+        console.log(
+            "Audio no disponible",
+            error
+        );
+
+    }
+}
+
+
+/* =====================================================
+   SONIDO SIMPLE
+===================================================== */
+
+function tono(
+    frecuencia,
+    duracion,
+    tipo="sine",
+    volumen=.08,
+    frecuenciaFinal=null
+){
+
+    if(!audioContext) return;
+
+    const ahora =
+        audioContext.currentTime;
+
+    const oscilador =
+        audioContext.createOscillator();
+
+    const ganancia =
+        audioContext.createGain();
+
+    oscilador.type = tipo;
+
+    oscilador.frequency.setValueAtTime(
+        frecuencia,
+        ahora
+    );
+
+    if(frecuenciaFinal){
+
+        oscilador.frequency.exponentialRampToValueAtTime(
+            frecuenciaFinal,
+            ahora + duracion
+        );
+
+    }
+
+    ganancia.gain.setValueAtTime(
+        volumen,
+        ahora
+    );
+
+    ganancia.gain.exponentialRampToValueAtTime(
+        .001,
+        ahora + duracion
+    );
+
+    oscilador.connect(ganancia);
+
+    ganancia.connect(
+        audioContext.destination
+    );
+
+    oscilador.start(ahora);
+
+    oscilador.stop(
+        ahora + duracion
+    );
+}
+
+
+/* =====================================================
+   EFECTOS
+===================================================== */
+
+function sonidoCorrecto(){
+
+    iniciarAudio();
+
+    if(!audioContext) return;
+
+    tono(
+        523.25,
+        .12,
+        "sine",
+        .09
+    );
+
+    setTimeout(
+        () => tono(
+            783.99,
+            .2,
+            "sine",
+            .08
+        ),
+        100
+    );
+}
+
+
+function sonidoError(){
+
+    iniciarAudio();
+
+    if(!audioContext) return;
+
+    tono(
+        180,
+        .22,
+        "sawtooth",
+        .06,
+        90
+    );
+}
+
+
+function sonidoUnlock(){
+
+    iniciarAudio();
+
+    if(!audioContext) return;
+
+    tono(
+        330,
+        .12,
+        "sine",
+        .08
+    );
+
+    setTimeout(
+        () => tono(
+            494,
+            .15,
+            "sine",
+            .08
+        ),
+        100
+    );
+
+    setTimeout(
+        () => tono(
+            659,
+            .3,
+            "sine",
+            .07
+        ),
+        210
+    );
+}
+
+
+function sonidoChoque(){
+
+    iniciarAudio();
+
+    if(!audioContext) return;
+
+    tono(
+        110,
+        .12,
+        "square",
+        .09,
+        65
+    );
+
+    setTimeout(
+        () => tono(
+            70,
+            .16,
+            "sawtooth",
+            .045,
+            45
+        ),
+        60
+    );
+}
+
+
+function sonidoVictoria(){
+
+    iniciarAudio();
+
+    if(!audioContext) return;
+
+    tono(
+        392,
+        .16,
+        "sine",
+        .07
+    );
+
+    setTimeout(
+        () => tono(
+            523.25,
+            .16,
+            "sine",
+            .07
+        ),
+        130
+    );
+
+    setTimeout(
+        () => tono(
+            659.25,
+            .18,
+            "sine",
+            .07
+        ),
+        260
+    );
+
+    setTimeout(
+        () => tono(
+            783.99,
+            .45,
+            "sine",
+            .06
+        ),
+        390
+    );
+}
+
+
+/* =====================================================
+   AMBIENTE OSCURO
+===================================================== */
+
+function iniciarAmbiente(){
+
+    iniciarAudio();
+
+    if(
+        !audioContext ||
+        ambiente
+    ){
+
+        return;
+
+    }
+
+    ambiente =
+        audioContext.createOscillator();
+
+    ambienteGain =
+        audioContext.createGain();
+
+    ambiente.type =
+        "sine";
+
+    ambiente.frequency.value =
+        55;
+
+    ambienteGain.gain.value =
+        .018;
+
+    ambiente.connect(
+        ambienteGain
+    );
+
+    ambienteGain.connect(
+        audioContext.destination
+    );
+
+    ambiente.start();
+
+}
+
+
+function detenerAmbiente(){
+
+    if(!ambiente) return;
+
+    try{
+
+        ambiente.stop();
+
+    }catch(e){}
+
+    ambiente = null;
+
+}
+
+
+/* =====================================================
+   ELEMENTOS
+===================================================== */
+
+const inicio =
+document.getElementById("inicio");
+
+const juego =
+document.getElementById("juego");
+
+const ventana =
+document.getElementById("ventana");
+
+const contenido =
+document.getElementById("contenido");
+
+const struggle =
+document.getElementById("struggle");
+
+const laberintoPantalla =
+document.getElementById(
+    "laberintoPantalla"
+);
+
+const final =
+document.getElementById("final");
+
+const jugador =
+document.getElementById("jugador");
+
+const laberinto =
+document.getElementById("laberinto");
+
+const salida =
+document.getElementById("salida");
+
+const mensajeChoque =
+document.getElementById(
+    "mensajeChoque"
+);
+
+const textoChoque =
+document.getElementById(
+    "textoChoque"
+);
+
+const contador =
+document.getElementById(
+    "contador"
+);
+
+const colisionesTexto =
+document.getElementById(
+    "colisiones"
+);
+
+
+/* =====================================================
+   VARIABLES
+===================================================== */
+
+let memoriaActual = 0;
+let memoriasCompletadas = 0;
+let errores = 0;
+let colisiones = 0;
+
+let jugadorX = 20;
+let jugadorY = 20;
+
+const velocidad = 6;
+
+let puedeMover = true;
+
+
+/* =====================================================
+   INICIO
+===================================================== */
+
+document
+.getElementById("btnIniciar")
+.addEventListener(
+    "click",
+    function(){
+
+        iniciarAudio();
+
+        if(audioContext &&
+           audioContext.state === "suspended"){
+
+            audioContext.resume();
+
+        }
+
+        sonidoCorrecto();
+
+        inicio.style.display =
+            "none";
+
+        juego.style.display =
+            "block";
+
+    }
+);
+
+
+/* =====================================================
+   MEMORIAS
+===================================================== */
+
+for(let i=1;i<=4;i++){
+
+    document
+    .getElementById(
+        "memoria"+i
+    )
+    .addEventListener(
+        "click",
+        function(){
+
+            iniciarAudio();
+
+            abrirMemoria(i);
+
+        }
+    );
+
+}
+
+
+/* =====================================================
+   PREGUNTAS
+===================================================== */
+
+const preguntas = {
+
+    1:{
+        titulo:"MEMORIA 01",
+
+        pregunta:
+        "¿Qué es lo que ella ama de ti?",
+
+        opciones:[
+            "A) Tu forma de vestir",
+            "B) Tus ojos",
+            "C) Tu sonrisa",
+            "D) Todo lo que te hace ser tú"
+        ],
+
+        correcta:3
+    },
+
+
+    2:{
+        titulo:"MEMORIA 02",
+
+        pregunta:
+        "¿Cuál de estos momentos recuerda ella con muchísimo cariño?",
+
+        opciones:[
+           "A) El día que la sentaste en tus piernas",
+            "B) El día que conociste a su papá",
+            "C) El día que le regalaste flores",
+            "D) Una llamada"
+        ],
+
+        correcta:1
+    },
+
+
+    3:{
+        titulo:"MEMORIA 03",
+
+        pregunta:
+        "¿Cuál de estos momentos fue especialmente importante para ella?",
+
+        opciones:[
+            
+            "A) Cuando le pediste ser tu novia",
+            "B) Cuando durmieron juntos",
+            "C) Cuando hablaron por teléfono toda la noche",
+            "D) Cuando la besaste en su aula"
+        ],
+
+        correcta:0
+    },
+
+
+    4:{
+        titulo:"MEMORIA 04",
+
+        pregunta:
+        "Después de todo este tiempo, ¿qué ama realmente de ti?",
+
+        opciones:[
+            "A) Tu sonrisa",
+            "B) Tus ojos",
+            "C) Tu personalidad",
+            "D) Tu forma de hablar",
+            "E) Todo lo que te hace ser tú"
+        ],
+
+        correcta:4
+    }
+};
+
+
+/* =====================================================
+   ABRIR MEMORIA
+===================================================== */
+
+function abrirMemoria(numero){
+
+    if(
+        numero !==
+        memoriasCompletadas+1
+    ){
+
+        return;
+
+    }
+
+    memoriaActual = numero;
+
+    const pregunta =
+        preguntas[numero];
+
+    let html = `
+
+        <h2>
+            ${pregunta.titulo}
+        </h2>
+
+        <p>
+            ${pregunta.pregunta}
+        </p>
+
+        <div class="opciones">
+
+    `;
+
+    pregunta.opciones.forEach(
+        function(opcion,indice){
+
+            html += `
+
+                <button
+                    class="opcion"
+                    data-respuesta="${indice}">
+
+                    ${opcion}
+
+                </button>
+
+            `;
+
+        }
+    );
+
+    html += `
+
+        </div>
+
+        <button
+            class="boton"
+            id="cerrar">
+
+            CERRAR
+
+        </button>
+    `;
+
+    contenido.innerHTML = html;
+
+    ventana.style.display =
+        "flex";
+
+    document
+    .querySelectorAll(".opcion")
+    .forEach(
+        function(boton){
+
+            boton.addEventListener(
+                "click",
+                function(){
+
+                    responder(
+                        Number(
+                            boton.dataset
+                            .respuesta
+                        )
+                    );
+
+                }
+            );
+
+        }
+    );
+
+    document
+    .getElementById("cerrar")
+    .addEventListener(
+        "click",
+        cerrarVentana
+    );
+}
+
+
+/* =====================================================
+   RESPONDER
+===================================================== */
+
+function responder(respuesta){
+
+    const correcta =
+        preguntas[
+            memoriaActual
+        ].correcta;
+
+    if(
+        respuesta !== correcta
+    ){
+
+        errores++;
+
+        sonidoError();
+
+        mostrarError();
+
+        return;
+
+    }
+
+    memoriasCompletadas++;
+
+    sonidoCorrecto();
+
+    contador.textContent =
+        "MEMORIAS: "+
+        memoriasCompletadas+
+        " / 4";
+
+    contenido.innerHTML = `
+
+        <div class="correcto">
+            ✓ RESPUESTA CORRECTA
+        </div>
+
+        <p>
+            Ahora sí. 😭❤️
+        </p>
+
+        <p>
+            Sabía que podías hacerlo, Nic.
+        </p>
+
+        <button
+            class="boton"
+            id="continuar">
+
+            CONTINUAR >
+
+        </button>
+    `;
+
+    document
+    .getElementById("continuar")
+    .addEventListener(
+        "click",
+        continuarMemoria
+    );
+}
+
+
+/* =====================================================
+   ERRORES PREGUNTAS
+===================================================== */
+
+function mostrarError(){
+
+    let mensaje;
+
+    if(errores===1){
+
+        mensaje=`
+            ¿Fallaste?
+            <br>
+            ¿En serio, amor...? 😭
+            <br>
+            Puedes hacerlo mejor.
+            <br><br>
+            (╥﹏╥)
+        `;
+
+    }else if(errores===2){
+
+        mensaje=`
+            Nic...
+            <br>
+            Piénsalo un poquito. 😐
+            <br>
+            Yo sé que puedes.
+            <br><br>
+            (¬_¬)
+        `;
+
+    }else if(errores===3){
+
+        mensaje=`
+            <strong>NIC.</strong>
+            <br><br>
+            😭
+            <br><br>
+            Te juro que esta pregunta
+            estaba hecha pensando en ti.
+        `;
+
+    }else if(errores===4){
+
+        mensaje=`
+            <strong>SISTEMA:</strong>
+            <br><br>
+            PACIENCIA DE LESLY.exe
+            <br><br>
+            ███░░░░░░░ 12%
+            <br><br>
+            (ಠ_ಠ)
+        `;
+
+    }else{
+
+        mensaje=`
+            <strong>
+            LESLY.exe ESTÁ PERDIENDO
+            LA PACIENCIA.
+            </strong>
+
+            <br><br>
+
+            😭
+
+            <br><br>
+
+            NIC, POR FAVOR.
+
+            <br><br>
+
+            (ノಠ益ಠ)ノ彡┻━┻
+        `;
+
+    }
+
+    contenido.innerHTML=`
+
+        <div class="error">
+            ✗ RESPUESTA INCORRECTA
+        </div>
+
+        <p>${mensaje}</p>
+
+        <p>
+            ERRORES: ${errores}
+        </p>
+
+        <button
+            class="boton"
+            id="intentar">
+
+            VOLVER A INTENTAR
+
+        </button>
+    `;
+
+    document
+    .getElementById("intentar")
+    .addEventListener(
+        "click",
+        function(){
+
+            abrirMemoria(
+                memoriaActual
+            );
+
+        }
+    );
+}
+
+
+/* =====================================================
+   CONTINUAR MEMORIA
+===================================================== */
+
+function continuarMemoria(){
+
+    cerrarVentana();
+
+    if(memoriaActual<4){
+
+        const siguiente =
+            document.getElementById(
+                "memoria"+
+                (memoriaActual+1)
+            );
+
+        siguiente.disabled=false;
+
+    }else{
+
+        abrirPassword();
+
+    }
+}
+
+
+/* =====================================================
+   CERRAR
+===================================================== */
+
+function cerrarVentana(){
+
+    ventana.style.display="none";
+
+}
+
+
+/* =====================================================
+   CONTRASEÑA
+===================================================== */
+
+function abrirPassword(){
+
+    contenido.innerHTML=`
+
+        <h2>🔐 ARCHIVO BLOQUEADO</h2>
+
+        <p>
+            Has encontrado las cuatro
+            memorias.
+        </p>
+
+        <p>
+            Pero hay un último requisito
+            antes de continuar.
+        </p>
+
+        <br>
+
+        <p>
+            <strong>
+                INTRODUCE LA CONTRASEÑA
+            </strong>
+        </p>
+
+        <input
+            type="password"
+            id="password"
+            maxlength="4"
+            inputmode="numeric"
+            placeholder="••••"
+        >
+
+        <br>
+
+        <button
+            class="boton"
+            id="accederPassword">
+
+            > ACCEDER
+
+        </button>
+
+        <p id="mensajePassword"></p>
+    `;
+
+    ventana.style.display="flex";
+
+    document
+    .getElementById(
+        "accederPassword"
+    )
+    .addEventListener(
+        "click",
+        comprobarPassword
+    );
+
+    document
+    .getElementById("password")
+    .addEventListener(
+        "keydown",
+        function(e){
+
+            if(e.key==="Enter"){
+
+                comprobarPassword();
+
+            }
+
+        }
+    );
+}
+
+
+/* =====================================================
+   COMPROBAR PASSWORD
+===================================================== */
+
+function comprobarPassword(){
+
+    iniciarAudio();
+
+    const password =
+        document.getElementById(
+            "password"
+        ).value;
+
+    const mensaje =
+        document.getElementById(
+            "mensajePassword"
+        );
+
+    if(password==="2602"){
+
+        sonidoUnlock();
+
+        mensaje.innerHTML=`
+
+            <span class="correcto">
+                ✓ CONTRASEÑA CORRECTA
+            </span>
+
+            <br><br>
+
+            Acceso concedido. ❤️
+        `;
+
+        setTimeout(
+            function(){
+
+                cerrarVentana();
+
+                iniciarStruggle();
+
+            },
+            1200
+        );
+
+    }else{
+
+        sonidoError();
+
+        mensaje.innerHTML=`
+
+            <span class="error">
+                ✗ CONTRASEÑA INCORRECTA
+            </span>
+
+            <br><br>
+
+            ¿En serio, amor...? 😭
+
+            <br>
+
+            Tú sabes esta.
+        `;
+
+    }
+}
+
+
+/* =====================================================
+   STRUGGLE
+===================================================== */
+
+function iniciarStruggle(){
+
+    juego.style.display="none";
+
+    struggle.style.display="flex";
+
+    iniciarAmbiente();
+
+}
+
+
+/* =====================================================
+   CONTINUAR STRUGGLE
+===================================================== */
+
+document
+.getElementById(
+    "continuarStruggle"
+)
+.addEventListener(
+    "click",
+    function(){
+
+        sonidoCorrecto();
+
+        struggle.style.display="none";
+
+        iniciarLaberinto();
+
+    }
+);
+
+
+/* =====================================================
+   LABERINTO
+===================================================== */
+
+function iniciarLaberinto(){
+
+    laberintoPantalla.style.display="block";
+
+    reiniciarJugador();
+
+}
+
+
+/* =====================================================
+   REINICIAR
+===================================================== */
+
+function reiniciarJugador(){
+
+    jugadorX=20;
+    jugadorY=20;
+
+    actualizarJugador();
+
+}
+
+
+/* =====================================================
+   ACTUALIZAR
+===================================================== */
+
+function actualizarJugador(){
+
+    jugador.style.left=
+        jugadorX+"px";
+
+    jugador.style.top=
+        jugadorY+"px";
+
+}
+
+
+/* =====================================================
+   TECLADO
+===================================================== */
+
+document.addEventListener(
+    "keydown",
+    function(e){
+
+        if(
+            laberintoPantalla
+            .style
+            .display!=="block"
+        ){
+
+            return;
+
+        }
+
+        let dx=0;
+        let dy=0;
+
+        if(
+            e.key==="ArrowUp" ||
+            e.key.toLowerCase()==="w"
+        ){
+
+            dy=-velocidad;
+
+        }
+
+        if(
+            e.key==="ArrowDown" ||
+            e.key.toLowerCase()==="s"
+        ){
+
+            dy=velocidad;
+
+        }
+
+        if(
+            e.key==="ArrowLeft" ||
+            e.key.toLowerCase()==="a"
+        ){
+
+            dx=-velocidad;
+
+        }
+
+        if(
+            e.key==="ArrowRight" ||
+            e.key.toLowerCase()==="d"
+        ){
+
+            dx=velocidad;
+
+        }
+
+        if(dx!==0 || dy!==0){
+
+            e.preventDefault();
+
+            moverJugador(dx,dy);
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   MOVER
+===================================================== */
+
+function moverJugador(dx,dy){
+
+    if(!puedeMover) return;
+
+    /* Evitar desplazamientos gigantes
+       cuando se usa el dedo */
+
+    const maxPaso=8;
+
+    dx=Math.max(
+        -maxPaso,
+        Math.min(maxPaso,dx)
+    );
+
+    dy=Math.max(
+        -maxPaso,
+        Math.min(maxPaso,dy)
+    );
+
+    const nuevoX=
+        jugadorX+dx;
+
+    const nuevoY=
+        jugadorY+dy;
+
+    if(
+        nuevoX<0 ||
+        nuevoY<0 ||
+        nuevoX>
+        laberinto.clientWidth-
+        jugador.offsetWidth ||
+        nuevoY>
+        laberinto.clientHeight-
+        jugador.offsetHeight
+    ){
+
+        choque();
+
+        return;
+
+    }
+
+    jugadorX=nuevoX;
+    jugadorY=nuevoY;
+
+    actualizarJugador();
+
+    const paredes=
+        document.querySelectorAll(
+            ".pared"
+        );
+
+    for(
+        let pared of paredes
+    ){
+
+        if(
+            colisiona(
+                jugador,
+                pared
+            )
+        ){
+
+            jugadorX-=dx;
+            jugadorY-=dy;
+
+            actualizarJugador();
+
+            choque();
+
+            return;
+
+        }
+
+    }
+
+    if(
+        colisiona(
+            jugador,
+            salida
+        )
+    ){
+
+        ganarLaberinto();
+
+    }
+}
+
+
+/* =====================================================
+   COLISIÓN
+===================================================== */
+
+function colisiona(a,b){
+
+    const A=
+        a.getBoundingClientRect();
+
+    const B=
+        b.getBoundingClientRect();
+
+    return !(
+        A.right<=B.left ||
+        A.left>=B.right ||
+        A.bottom<=B.top ||
+        A.top>=B.bottom
+    );
+
+}
+
+
+/* =====================================================
+   FRASES LABERINTO
+===================================================== */
+
+function choque(){
+
+    colisiones++;
+
+    colisionesTexto.textContent=
+        colisiones;
+
+    sonidoChoque();
+
+    const mensajes=[
+
+        "¡JA! ¿Y así disque el más inteligente? 🤨",
+
+        "Perdiste. No serás listo, pero sí lindo y eso te salva poquito. ❤️",
+
+        "¿Eso fue estrategia o simplemente te chocaste? 🤨",
+
+        "Nic... el camino estaba literalmente ahí. 😭",
+
+        "JAJAJAJA, te estoy viendo.",
+
+        "La inteligencia te abandonó por un momento, amor. 😔",
+
+        "¿Quieres que te haga un mapa? 😭",
+
+        "No te preocupes, todavía eres bonito. ❤️",
+
+        "Vas bien... mentira. JAJAJA.",
+
+        "¿Quién te dijo que fueras por ahí? 😭",
+
+        "Bueno... al menos lo estás intentando. 🥹",
+
+        "TU ÚLTIMA NEURONA ESTÁ HACIENDO SU MEJOR ESFUERZO. ☠️"
+
+    ];
+
+    const indice=
+        Math.floor(
+            Math.random()*
+            mensajes.length
+        );
+
+    textoChoque.textContent=
+        mensajes[indice];
+
+    mensajeChoque.style.display=
+        "flex";
+
+    puedeMover=false;
+
+}
+
+
+/* =====================================================
+   CONTINUAR CHOQUE
+===================================================== */
+
+document
+.getElementById(
+    "continuarChoque"
+)
+.addEventListener(
+    "click",
+    function(){
+
+        mensajeChoque.style.display=
+            "none";
+
+        puedeMover=true;
+
+    }
+);
+
+
+/* =====================================================
+   GANAR
+===================================================== */
+
+function ganarLaberinto(){
+
+    puedeMover=false;
+
+    detenerAmbiente();
+
+    sonidoVictoria();
+
+    setTimeout(
+        function(){
+
+            laberintoPantalla
+                .style
+                .display="none";
+
+            final.style.display=
+                "block";
+
+            document
+            .getElementById(
+                "colisionesFinal"
+            )
+            .textContent=
+                colisiones;
+
+            let resultado;
+
+            if(colisiones<=3){
+
+                resultado=`
+
+                    ¿QUÉ? 😭
+
+                    <br><br>
+
+                    ¿De verdad resolviste esto
+                    tan rápido?
+
+                    <br><br>
+
+                    Estoy orgullosa de ti. ❤️
+
+                    <br><br>
+
+                    INTELIGENCIA DE NIC.exe:
+                    100%
+
+                `;
+
+            }else if(colisiones<=9){
+
+                resultado=`
+
+                    Bueno...
+
+                    <br><br>
+
+                    Costó un poquito. 😭
+
+                    <br><br>
+
+                    Pero llegaste.
+
+                    <br><br>
+
+                    INTELIGENCIA:
+                    ACEPTABLE.
+
+                    <br><br>
+
+                    LINDURA:
+                    100% ❤️
+
+                `;
+
+            }else{
+
+                resultado=`
+
+                    INFORME FINAL
+
+                    <br><br>
+
+                    Inteligencia:
+                    ???
+
+                    <br><br>
+
+                    Colisiones:
+                    ${colisiones}
+
+                    <br><br>
+
+                    Paciencia de Lesly:
+                    3%
+
+                    <br><br>
+
+                    Lindura:
+                    100% ❤️
+
+                    <br><br>
+
+                    No sabemos cómo lo lograste,
+                    pero llegaste. ☠️
+
+                `;
+
+            }
+
+            document
+            .getElementById(
+                "resultadoLaberinto"
+            )
+            .innerHTML=
+                resultado;
+
+            /* Música suave para la carta */
+
+            setTimeout(
+                iniciarMusicaCarta,
+                900
+            );
+
+        },
+        900
+    );
+}
+
+
+/* =====================================================
+   MÚSICA SUAVE PARA LA CARTA
+===================================================== */
+
+let cartaIntervalo=null;
+
+function iniciarMusicaCarta(){
+
+    iniciarAudio();
+
+    if(
+        !audioContext ||
+        cartaIntervalo
+    ){
+
+        return;
+
+    }
+
+    const notas=[
+        261.63,
+        329.63,
+        392,
+        329.63,
+        293.66,
+        349.23,
+        440,
+        349.23
+    ];
+
+    let indice=0;
+
+    cartaIntervalo=
+        setInterval(
+            function(){
+
+                tono(
+                    notas[indice],
+                    1.8,
+                    "sine",
+                    .018
+                );
+
+                indice=
+                    (indice+1)%
+                    notas.length;
+
+            },
+            1450
+        );
+
+}
+
+
+/* =====================================================
+   ARRASTRAR CON EL DEDO
+===================================================== */
+
+let tocando=false;
+let ultimoTouchX=0;
+let ultimoTouchY=0;
+
+jugador.addEventListener(
+    "touchstart",
+    function(e){
+
+        if(
+            laberintoPantalla
+            .style
+            .display!=="block"
+        ){
+
+            return;
+
+        }
+
+        e.preventDefault();
+
+        tocando=true;
+
+        const touch=e.touches[0];
+
+        ultimoTouchX=
+            touch.clientX;
+
+        ultimoTouchY=
+            touch.clientY;
+
+    },
+    {
+        passive:false
+    }
+);
+
+
+jugador.addEventListener(
+    "touchmove",
+    function(e){
+
+        if(!tocando) return;
+
+        e.preventDefault();
+
+        const touch=e.touches[0];
+
+        const actualX=
+            touch.clientX;
+
+        const actualY=
+            touch.clientY;
+
+        let dx=
+            actualX-
+            ultimoTouchX;
+
+        let dy=
+            actualY-
+            ultimoTouchY;
+
+        if(
+            Math.abs(dx)>3 ||
+            Math.abs(dy)>3
+        ){
+
+            moverJugador(dx,dy);
+
+            ultimoTouchX=
+                actualX;
+
+            ultimoTouchY=
+                actualY;
+
+        }
+
+    },
+    {
+        passive:false
+    }
+);
+
+
+jugador.addEventListener(
+    "touchend",
+    function(){
+
+        tocando=false;
+
+    }
+);
+
+
+/* =====================================================
+   EVITAR SCROLL
+===================================================== */
+
+laberinto.addEventListener(
+    "touchmove",
+    function(e){
+
+        e.preventDefault();
+
+    },
+    {
+        passive:false
+    }
+);
+
+
+/* =====================================================
+   BOTONES MÓVILES
+===================================================== */
+
+function controlMovimiento(dx,dy){
+
+    if(
+        laberintoPantalla
+        .style
+        .display==="block"
+    ){
+
+        moverJugador(dx,dy);
+
+    }
+
+}
+
+
+document
+.getElementById("arriba")
+.addEventListener(
+    "click",
+    () => controlMovimiento(
+        0,-velocidad
+    )
+);
+
+
+document
+.getElementById("abajo")
+.addEventListener(
+    "click",
+    () => controlMovimiento(
+        0,velocidad
+    )
+);
+
+
+document
+.getElementById("izquierda")
+.addEventListener(
+    "click",
+    () => controlMovimiento(
+        -velocidad,0
+    )
+);
+
+
+document
+.getElementById("derecha")
+.addEventListener(
+    "click",
+    () => controlMovimiento(
+        velocidad,0
+    )
+);
+
+</script>
+
+</body>
+</html>
